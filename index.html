@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mayday Days | 这里的景色像你变幻莫测</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Nunito:wght@300;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sky-blue: #87CEEB;
+            --mayday-blue: #005EB8;
+            --cloud-white: #ffffff;
+            --text-dark: #4A4A4A;
+            --text-light: #888888;
+            --shadow-soft: 0 10px 25px rgba(135, 206, 235, 0.25);
+            --bg-gradient: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', 'Noto Serif SC', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 背景装饰：云朵 */
+        .bg-cloud {
+            position: fixed;
+            background: white;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.6;
+            z-index: -1;
+            animation: floatCloud 20s infinite alternate;
+        }
+        .cloud-1 { top: 10%; left: 10%; width: 300px; height: 300px; background: #e0f7fa; }
+        .cloud-2 { bottom: 10%; right: 5%; width: 400px; height: 400px; background: #e3f2fd; animation-delay: -5s; }
+
+        /* --- 头部 --- */
+        header {
+            text-align: center;
+            margin-top: 60px;
+            margin-bottom: 40px;
+            padding: 0 20px;
+            animation: fadeIn 1s ease;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--mayday-blue);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .lyric-quote {
+            font-size: 1rem;
+            color: var(--text-light);
+            font-style: italic;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        /* --- 卡片网格区域 --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            width: 90%;
+            max-width: 1200px;
+            padding-bottom: 100px; /* 给悬浮按钮留空间 */
+        }
+
+        /* --- 倒计时卡片 (拍立得风格) --- */
+        .card {
+            background: var(--cloud-white);
+            border-radius: 12px;
+            padding: 25px 20px;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.8);
+            animation: popUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 94, 184, 0.15);
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--sky-blue);
+            color: white;
+            font-size: 0.7rem;
+            padding: 5px 10px;
+            border-bottom-left-radius: 10px;
+            font-weight: bold;
+        }
+
+        .card-tag.past {
+            background: #ffb7b2; /* 过去的日子是柔和的粉色 */
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 10px;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-date {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .card-number-area {
+            text-align: center;
+            padding: 15px 0;
+            border-top: 1px dashed #eee;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .card-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--mayday-blue);
+            line-height: 1;
+        }
+
+        .card-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .delete-btn {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #ddd;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: color 0.2s;
+        }
+        .delete-btn:hover { color: #ff6b6b; }
+
+        /* --- 悬浮添加按钮 (纸飞机) --- */
+        .fab-add {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 60px;
+            height: 60px;
+            background: var(--mayday-blue);
+            border-radius: 50%;
+            box-shadow: 0 10px 30px rgba(0, 94, 184, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s, background 0.3s;
+            z-index: 100;
+            border: none;
+        }
+
+        .fab-add:hover {
+            transform: scale(1.1) rotate(-10deg);
+            background: #0077e6;
+        }
+
+        .fab-add svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
+            transform: translateX(-2px) translateY(2px); /* 视觉修正 */
+        }
+
+        /* --- 模态框 --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .modal h2 {
+            margin-bottom: 25px;
+            color: var(--mayday-blue);
+        }
+
+        .input-group { margin-bottom: 20px; text-align: left; }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #f0f0f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input:focus { border-color: var(--sky-blue); }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .btn-primary { background: var(--mayday-blue); color: white; }
+        .btn-secondary { background: #f0f0f0; color: #666; }
+
+        /* --- 动画 --- */
+        @keyframes floatCloud {
+            from { transform: translateX(0); }
+            to { transform: translateX(20px); }
+        }
+        @keyframes popUp {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* 无内容时的提示 */
+        .empty-state {
+            display: none;
+            text-align: center;
+            margin-top: 50px;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-cloud cloud-1"></div>
+    <div class="bg-cloud cloud-2"></div>
+
+    <header>
+        <h1>MAYDAY DAYS</h1>
+        <div class="lyric-quote" id="headerQuote">"那一年我们望着星空，有那么多的灿烂的梦。"</div>
+    </header>
+
+    <div class="grid-container" id="cardsContainer">
+        <!-- 卡片将通过 JS 插入这里 -->
+    </div>
+
+    <div class="empty-state" id="emptyState">
+        <p>还没有记录任何日子</p>
+        <p style="font-size: 0.8rem; margin-top: 5px;">点击右下角的纸飞机，飞向你的时间线。</p>
+    </div>
+
+    <!-- 悬浮添加按钮 (纸飞机图标) -->
+    <button class="fab-add" onclick="openModal()">
+        <svg viewBox="0 0 24 24">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+        </svg>
+    </button>
+
+    <!-- 添加事件模态框 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2>New Memory</h2>
+            <div class="input-group">
+                <input type="text" id="eventTitle" placeholder="给这一天起个名字..." maxlength="15">
+            </div>
+            <div class="input-group">
+                <input type="date" id="eventDate">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="addEvent()">确认添加</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 五月天文艺歌词库
+        const lyrics = [
+            "“那一年我们望着星空，有那么多的灿烂的梦。” —— 星空",
+            "“最怕空气突然安静，最怕朋友突然的关心。” —— 突然好想你",
+            "“我好想好想飞，逃离这个疯狂世界。” —— 拥抱",
+            "“这一生志愿只要平凡快乐，谁说这样不伟大呢？” —— 笑忘歌",
+            "“期待一种luck，期待一场love。” —— OAOA",
+            "“也许我这一杆又不进球，再来一瓶啤酒。” —— 相信",
+            "“天上的星星笑地上的人，总是不能懂不能觉得足够。” —— 知足",
+            "“我不怕千万人阻挡，只怕自己投降。” —— 倔强",
+            "“如果说要我选出代表青春那个画面，浮现了那滴眼泪，那片蓝天。” —— 干杯"
+        ];
+
+        // DOM 元素
+        const container = document.getElementById('cardsContainer');
+        const modal = document.getElementById('modalOverlay');
+        const titleInput = document.getElementById('eventTitle');
+        const dateInput = document.getElementById('eventDate');
+        const emptyState = document.getElementById('emptyState');
+        
+        // 数据存储
+        let events = [];
+
+        // 初始化
+        window.onload = () => {
+            loadEvents();
+            renderEvents();
+            document.getElementById('headerQuote').innerText = lyrics[Math.floor(Math.random() * lyrics.length)];
+        };
+
+        // 打开/关闭模态框
+        function openModal() {
+            modal.style.display = 'flex';
+            titleInput.focus();
+        }
+        function closeModal() {
+            modal.style.display = 'none';
+            titleInput.value = '';
+            dateInput.value = '';
+        }
+
+        // 关闭模态框点击背景
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // 添加事件
+        function addEvent() {
+            const title = titleInput.value.trim();
+            const date = dateInput.value;
+
+            if (!title || !date) {
+                alert("请填写完整的名字和日期，就像写一首歌一样。");
+                return;
+            }
+
+            const newEvent = {
+                id: Date.now(),
+                title: title,
+                date: date
+            };
+
+            events.push(newEvent);
+            saveEvents();
+            renderEvents();
+            closeModal();
+        }
+
+        // 删除事件
+        function deleteEvent(id) {
+            if(confirm("确定要忘记这个日子吗？")) {
+                events = events.filter(e => e.id !== id);
+                saveEvents();
+                renderEvents();
+            }
+        }
+
+        // 渲染卡片逻辑
+        function renderEvents() {
+            container.innerHTML = '';
+            
+            if (events.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+            }
+
+            // 按日期排序（可选）
+            events.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            events.forEach(event => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                const calc = calculateTime(event.date);
+                
+                // 根据是“还有”还是“已过去”设置不同的样式类和文案
+                let tagClass = calc.isPast ? 'past' : 'future';
+                let tagText = calc.isPast ? 'MEMORIES' : 'WAITING';
+                let colorStyle = calc.isPast ? '#ffb7b2' : 'var(--mayday-blue)';
+                let labelText = calc.isToday ? '就是今天' : (calc.isPast ? '已 经 过 去' : '还 有');
+
+                card.innerHTML = `
+                    <div class="card-tag ${tagClass}">${tagText}</div>
+                    <h3 class="card-title">${event.title}</h3>
+                    <div class="card-date">${event.date}</div>
+                    <div class="card-number-area">
+                        <div class="card-number" style="color: ${calc.isToday ? '#FFD700' : colorStyle}">
+                            ${calc.diffDays}
+                        </div>
+                        <div class="card-label">${labelText}</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteEvent(${event.id})">&times;</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 计算时间差
+        function calculateTime(dateStr) {
+            const target = new Date(dateStr);
+            const today = new Date();
+            
+            // 清除时分秒影响
+            target.setHours(0,0,0,0);
+            today.setHours(0,0,0,0);
+            
+            const diffTime = target - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 0) {
+                return { isToday: true, diffDays: 'NOW', isPast: false };
+            } else if (diffDays < 0) {
+                return { isToday: false, diffDays: Math.abs(diffDays) + ' 天', isPast: true };
+            } else {
+                return { isToday: false, diffDays: diffDays + ' 天', isPast: false };
+            }
+        }
+
+        // 本地存储
+        function saveEvents() {
+            localStorage.setItem('mayday_fresh_events', JSON.stringify(events));
+        }
+
+        function loadEvents() {
+            const stored = localStorage.getItem('mayday_fresh_events');
+            if (stored) {
+                events = JSON.parse(stored);
+            }
+        }
+    </script>
+</body>
+</html>
